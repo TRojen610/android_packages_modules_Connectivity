@@ -1575,9 +1575,10 @@ static int doLoad(char** argv, char * const envp[]) {
 
     // 25Q4 bumps the kernel requirement up to 5.10
     // see also: //system/netd/tests/kernel_test.cpp TestKernel510
+    // Warn only, as LineageOS 23.2 did: sargo runs a 4.9 kernel with BPF
+    // backports that reports 5.4 to the BPF loader.
     if (isAtLeast25Q4 && !isAtLeastKernelVersion(5, 10)) {
-        ALOGE("Android 25Q4 requires kernel 5.10.");
-        return 7;
+        ALOGW("Android 25Q4 requires kernel 5.10.");
     }
 
     // 26Q4 bumps the kernel requirement up to 5.15
@@ -1873,7 +1874,9 @@ static int doLoad(char** argv, char * const envp[]) {
     }
 
     // unreachable before U QPR3
-    if (exists(uprobestatsBpfLoader)) {
+    // The uprobestats programs need BPF ring buffers (kernel 5.8), which the
+    // sargo 4.9 kernel lacks, so go straight to the platform bpfloader there.
+    if (isAtLeastKernelVersion(5, 8) && exists(uprobestatsBpfLoader)) {
       ALOGI("done, transferring control to uprobestatsbpfload.");
       const char *args[] = {
           uprobestatsBpfLoader,
