@@ -1179,7 +1179,8 @@ function uint8_t get_app_permissions(uint32_t uid) {
 function int inet_socket_create(struct bpf_sock* sk, const struct kver_uint kver) {
     uint64_t gid_uid = bpf_get_current_uid_gid();
 
-    if (KVER_IS_AT_LEAST(kver, 5, 10)) {
+    // 5.4: the sargo 4.9 kernel, reported as 5.4, has socket storage for socket-create programs.
+    if (KVER_IS_AT_LEAST(kver, 5, 4)) {
         SkStorageValue *sks = bpf_sk_storage_get(sk, 0, BPF_SK_STORAGE_GET_F_CREATE);
         if (sks) {
             sks->cookie = bpf_get_sk_cookie(sk);
@@ -1211,7 +1212,12 @@ DEFINE_NETD_T_BPF_PROG_KVER(cgroupsock, inet_create, 5_10)
     return inet_socket_create(sk, KVER_5_10);
 }
 
-DEFINE_NETD_T_BPF_PROG_KVER_RANGE(cgroupsock, inet_create, 4_14, 5_10)
+DEFINE_NETD_T_BPF_PROG_KVER_RANGE(cgroupsock, inet_create, 5_4, 5_10)
+(struct bpf_sock* sk) {
+    return inet_socket_create(sk, KVER_5_4);
+}
+
+DEFINE_NETD_T_BPF_PROG_KVER_RANGE(cgroupsock, inet_create, 4_14, 5_4)
 (struct bpf_sock* sk) {
     return inet_socket_create(sk, KVER_4_14);
 }
@@ -1388,7 +1394,7 @@ DEFINE_NETD_BPF_PROG_RANGES(sendmsg6, udp6_sendmsg, 4_19, INF, V, MAXAPI)
 function int inet_getsockopt(struct bpf_sockopt *ctx,
                              const struct kver_uint kver,
                              const struct sdk_level_uint lvl) {
-    SkStorageValue *sks = KVER_IS_AT_LEAST(kver, 5, 10) ? bpf_sk_storage_get(ctx->sk, 0, 0) : NULL;
+    SkStorageValue *sks = KVER_IS_AT_LEAST(kver, 5, 4) ? bpf_sk_storage_get(ctx->sk, 0, 0) : NULL;
     uint8_t *optval_end = ctx->optval_end;
     uint8_t *optval = ctx->optval;
 
@@ -1411,7 +1417,7 @@ function int inet_getsockopt(struct bpf_sockopt *ctx,
         return BPF_ALLOW;
     }
 
-    if (KVER_IS_AT_LEAST(kver, 5, 10)
+    if (KVER_IS_AT_LEAST(kver, 5, 4)
         && ctx->level == SOL_SOCKET
         && ctx->optname == SO_ANDROID_DROP_REASON) {
 
