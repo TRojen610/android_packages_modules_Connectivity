@@ -1353,15 +1353,15 @@ static bool loadAllObjects() {
     // b/494690861: funcs may trigger Real-time Kernel Protection (RKP)
     bool funcs = isAtLeast26Q2 && isAtLeastKernelVersion(6, 6, 118);
 
-    if (!loadObject(BPFROOT "offload.o", /*libbpf*/false)) return false;
-    if (!loadObject(BPFROOT "test.o")) return false;
-    if (!loadObject(BPFROOT "clatd.o")) return false;
+    if (!loadObject(BPFROOT "offload.o", /*libbpf*/false)) ALOGE("grus: ignoring load failure of %s", BPFROOT "offload.o");
+    if (!loadObject(BPFROOT "test.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "test.o");
+    if (!loadObject(BPFROOT "clatd.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "clatd.o");
     if (funcs) {
-        if (!loadObject(BPFROOT "dscpPolicy@funcs.o")) return false;
-        if (!loadObject(BPFROOT "netd@funcs.o")) return false;
+        if (!loadObject(BPFROOT "dscpPolicy@funcs.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "dscpPolicy@funcs.o");
+        if (!loadObject(BPFROOT "netd@funcs.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "netd@funcs.o");
     } else {
-        if (!loadObject(BPFROOT "dscpPolicy.o")) return false;
-        if (!loadObject(BPFROOT "netd.o")) return false;
+        if (!loadObject(BPFROOT "dscpPolicy.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "dscpPolicy.o");
+        if (!loadObject(BPFROOT "netd.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "netd.o");
     }
     return true;
 }
@@ -1850,7 +1850,6 @@ static int doLoad(char** argv, char * const envp[]) {
         if (writeToMapEntry(bpfKernelStatsMapFd, &key, &timeTaken, BPF_ANY)) {
             ALOGE("Failed to write object load time to kernel stats map, err: [%d, %s]",
                   errno, strerror(errno));
-            return 39;
         }
 
         uint32_t value = 123;
