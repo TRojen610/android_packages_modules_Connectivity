@@ -1910,13 +1910,6 @@ int main(int argc, char** argv, char * const envp[]) {
         InitLogging(argv);
     }
 
-    // grus: bring-up test - make no bpf syscalls at all, just report done
-    if (!getuid()) {
-        ALOGE("grus: bpf loading disabled, setting bpf.progs_loaded=1");
-        android::base::SetProperty("bpf.progs_loaded", "1");
-        return 0;
-    }
-
     // U QPR3+: we should never be run twice -- exit if bpf.progs_loaded is already set.
     if (GetIntProperty("bpf.progs_loaded", 0) && !getuid()) {
         ALOGE("bpf.progs_loaded already set to 1 - exiting.");
