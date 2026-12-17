@@ -1353,7 +1353,7 @@ static bool loadAllObjects() {
     // b/494690861: funcs may trigger Real-time Kernel Protection (RKP)
     bool funcs = isAtLeast26Q2 && isAtLeastKernelVersion(6, 6, 118);
 
-    // grus: offload.o hangs the 4.9 kernel during map creation, skip tethering offload
+    if (!loadObject(BPFROOT "offload.o", /*libbpf*/false)) ALOGE("grus: ignoring load failure of %s", BPFROOT "offload.o");
     if (!loadObject(BPFROOT "test.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "test.o");
     if (!loadObject(BPFROOT "clatd.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "clatd.o");
     if (funcs) {
