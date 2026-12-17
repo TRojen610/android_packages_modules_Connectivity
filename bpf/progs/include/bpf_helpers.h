@@ -312,7 +312,7 @@ static long (*bpf_sk_storage_delete_unsafe) (const void* sk_storage,
                                   min_api, max_api, mapFlags)                           \
     DEFINE_BPF_MAP_BASE(the_map, SK_STORAGE, sizeof(uint32_t), sizeof(ValueType),       \
                         0, usr, grp, md, selinux, pindir,                               \
-                        KVER_5_4,  KVER_INF, min_api, max_api, mapFlags);               \
+                        KVER_5_10, KVER_INF, min_api, max_api, mapFlags);               \
     DEFINE_LIBBPF_MAP(the_map, SK_STORAGE, uint32_t, ValueType, 0, mapFlags);           \
     BPF_ANNOTATE_KV_PAIR(the_map, uint32_t, ValueType);                                 \
                                                                                         \
