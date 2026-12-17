@@ -773,8 +773,7 @@ static int createMaps(const ElfObject& elfObj, const span<const struct bpf_map_d
     span<const char> btfData;
     struct btf *btf = NULL;
     auto btfGuard = base::make_scope_guard([&btf] { if (btf) btf__free(btf); });
-    // grus: the real kernel is 4.9 (kver is overridden), it has no BPF_BTF_LOAD
-    if (false && isAtLeastKernelVersion(4, 19)) {
+    if (isAtLeastKernelVersion(4, 19)) {
         // On Linux Kernels older than 4.18 BPF_BTF_LOAD command doesn't exist.
         ret = elfObj.readSectionByName(".BTF", btfData);
         if (ret) {
@@ -1337,7 +1336,7 @@ static bool exists(const char* const path) {
     abort();  // can only hit this if permissions (likely selinux) are screwed up
 }
 
-static bool loadObject(const char* const progPath, const bool useLibbpf = false /* grus: libbpf probes need a newer kernel */) {
+static bool loadObject(const char* const progPath, const bool useLibbpf = true) {
     if (useLibbpf ? loadProgByLibbpf(progPath) : loadProg(progPath)) {
         ALOGE("Failed to load object: %s, libbpf: %d", progPath, useLibbpf);
         return false;
