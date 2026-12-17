@@ -1353,11 +1353,6 @@ static bool loadAllObjects() {
     // Enable on kernels that have the BPF CFI backports, see: b/488034908
     // b/494690861: funcs may trigger Real-time Kernel Protection (RKP)
     bool funcs = isAtLeast26Q2 && isAtLeastKernelVersion(6, 6, 118);
-    // grus: bring-up test, load no network bpf programs at all
-    if (true) {
-        ALOGE("grus: skipping all network bpf objects");
-        return true;
-    }
 
     // grus: offload.o hangs the 4.9 kernel during map creation, skip tethering offload
     if (!loadObject(BPFROOT "test.o")) ALOGE("grus: ignoring load failure of %s", BPFROOT "test.o");
@@ -1863,7 +1858,7 @@ static int doLoad(char** argv, char * const envp[]) {
         if (writeToMapEntry(bpfKernelStatsMapFd, &key, &value, BPF_ANY)) {
             ALOGE("Critical kernel bug - failure to write into index 1 of 2 element bpf map array."
                   "[%d, %s]", errno, strerror(errno));
-            // grus: kernel stats map is not created when objects are skipped
+            if (isAtLeastT) return 40;
         }
     }
 
